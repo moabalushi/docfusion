@@ -1,0 +1,54 @@
+# DocFusion (GPU-enabled) container image
+#
+# Notes:
+# - This image installs the full CUDA-enabled PyTorch stack via pip.
+# - At runtime you must run the container with GPU access, e.g.:
+#       docker run --gpus all ...
+# - The host still needs an NVIDIA driver and Docker GPU support (NVIDIA Container Toolkit / Docker Desktop GPU).
+
+FROM python:3.13-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+WORKDIR /app
+
+# System deps often needed by Pillow/DocTR visualization stack.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    git \
+    libglib2.0-0 \
+    libsm6 \
+    libxext6 \
+    libxrender1 \
+ && rm -rf /var/lib/apt/lists/*
+
+# Copy minimal project files
+COPY pyproject.toml README.md /app/
+COPY src /app/src
+
+# Install CUDA-enabled PyTorch first.
+# Visit https://pytorch.org/get-started/locally/ to choose the right command for your GPU / CUDA setup.
+# The example below uses the PyTorch CUDA index URL; adjust if needed.
+RUN python -m pip install --upgrade pip && \
+    pip install --index-url https://download.pytorch.org/whl/cu128 torch torchvision && \
+    # Install project runtime dependencies (excluding torch/torchvision which were installed above)
+    pip install \
+      "python-doctr[viz]>=0.6.0" \
+      "transformers>=4.30.0" \
+      "accelerate>=1.1.0" \
+      "numpy>=1.24.0" \
+      "Pillow>=10.0.0" \
+      "tqdm>=4.65.0" \
+      "scikit-learn>=1.3.0" \
+      "python-dateutil>=2.8.0" \
+      "dateparser>=1.0.0" && \
+    pip install -e . --no-deps
+
+# Copy runtime assets (local models + entrypoints)
+COPY models /app/models
+COPY run.py solution.py dashboard.py /app/
+
+# Default: show CLI help (override with docker run ...)
+CMD ["python", "run.py", "--help"]
+

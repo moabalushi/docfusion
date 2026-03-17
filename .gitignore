@@ -1,0 +1,29 @@
+## Python artifacts
+.venv/
+venv/
+env/
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.ipynb_checkpoints/
+
+## Local data / artifacts (not for version control)
+work/
+dummy_data/
+
+## Locally stored models (keep README only)
+models/
+!models/README.md
+
+scripts/
+scripts/*.jsonl
+
+## OS / editor junk
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+

@@ -1,0 +1,21 @@
+.venv/
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Local artifacts (keep images smaller)
+work/
+dummy_data/
+scripts/
+level1_eda_document_understanding.ipynb
+
+# OS/editor junk
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
